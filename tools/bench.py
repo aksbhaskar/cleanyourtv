@@ -67,11 +67,10 @@ class TV:
     tools are not installed by default and the system blocks the ones that are.
     """
 
-    def __init__(self, host, port=5555, binary=None):
+    def __init__(self, host, port=5555):
         self.host = host
         self.port = port
         self.serial = f"{host}:{port}"
-        self.binary = binary
         self.client = None
         self._other_app = None
 
@@ -142,9 +141,6 @@ class TV:
                 pass
             self.client = None
 
-    def shell_ok(self, command):
-        return self.shell(command).strip() == ""
-
     def home_component(self):
         """The component that answers HOME, e.g. com.gathin.tvhome/.MainActivity."""
         out = self.shell(
@@ -201,7 +197,7 @@ def venv_python():
     return None
 
 
-def key_event_time(tv, keycode, binary=None):
+def key_event_time(tv, keycode):
     """The uptime (ms) at which the key went down, read from the input log.
 
     The log line is matched by the key's own name: the buffer holds the keys injected before it,
@@ -226,7 +222,7 @@ def key_event_time(tv, keycode, binary=None):
     return None
 
 
-def measure_key(tv, keycode, binary=None, package=None):
+def measure_key(tv, keycode, package=None):
     """Inject one key and return (response_ms, movement_ms, frames, janky) or None."""
     package = package or tv.package_of(tv.home_component())
     # The reset zeroes the gfxinfo counters. Without it, the previous key's frame would still be
@@ -243,7 +239,7 @@ def measure_key(tv, keycode, binary=None, package=None):
     match = re.search(r"^Uptime:\s*(\d+)", stats, re.M)
     if match:
         t_after = int(match.group(1))
-    t0 = key_event_time(tv, keycode, binary)
+    t0 = key_event_time(tv, keycode)
     # The log line is only trusted when it falls inside the window between the reset (before the
     # key) and the dump (after it). A line left over from an earlier key is outside the window
     # and would give a latency of seconds.
@@ -283,7 +279,7 @@ def measure_key(tv, keycode, binary=None, package=None):
     return ((first - threshold) / 1e6, (last - threshold) / 1e6, frames, janky)
 
 
-def clear_log(tv, binary=None):
+def clear_log(tv):
     tv.shell("logcat -c -b main")
 
 
