@@ -31,7 +31,6 @@ public class HauntedView extends View {
     private static final long FRAME_MS = 50;
     private static final long PHOTO_MS = 14_000;
     private static final long FADE_MS = 3_500;
-    private static final int ORANGE = 0xFFFF7A1A;
 
     private final Random rng = new Random();
     private final List<String> files = new ArrayList<>();
