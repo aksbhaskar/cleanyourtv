@@ -11,7 +11,6 @@ import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.Build;
 import android.util.Log;
 
 public class PrayerReceiver extends BroadcastReceiver {
@@ -49,24 +48,22 @@ public class PrayerReceiver extends BroadcastReceiver {
             // 1. Post High-Priority Notification (handles sound and tray indicator with fixed ID)
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    NotificationChannel ch = new NotificationChannel(
-                            CHANNEL_ID,
-                            context.getString(R.string.app_name),
-                            NotificationManager.IMPORTANCE_HIGH
-                    );
-                    ch.setDescription(context.getString(R.string.app_name));
-                    ch.enableLights(true);
-                    ch.setLightColor(Color.parseColor("#2BB673"));
+                NotificationChannel ch = new NotificationChannel(
+                        CHANNEL_ID,
+                        context.getString(R.string.app_name),
+                        NotificationManager.IMPORTANCE_HIGH
+                );
+                ch.setDescription(context.getString(R.string.app_name));
+                ch.enableLights(true);
+                ch.setLightColor(Color.parseColor("#2BB673"));
 
-                    Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                    AudioAttributes audioAttributes = new AudioAttributes.Builder()
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT)
-                            .build();
-                    ch.setSound(soundUri, audioAttributes);
-                    nm.createNotificationChannel(ch);
-                }
+                Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT)
+                        .build();
+                ch.setSound(soundUri, audioAttributes);
+                nm.createNotificationChannel(ch);
 
                 Intent mainIntent = new Intent(context, MainActivity.class);
                 mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -74,15 +71,10 @@ public class PrayerReceiver extends BroadcastReceiver {
                         context,
                         0,
                         mainIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                 );
 
-                Notification.Builder nb;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    nb = new Notification.Builder(context, CHANNEL_ID);
-                } else {
-                    nb = new Notification.Builder(context);
-                }
+                Notification.Builder nb = new Notification.Builder(context, CHANNEL_ID);
 
                 String title = context.getString(R.string.notification_title, localizedName);
                 String body = context.getString(R.string.notification_body, localizedName, time, place);

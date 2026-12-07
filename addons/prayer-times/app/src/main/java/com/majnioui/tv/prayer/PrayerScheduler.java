@@ -87,7 +87,7 @@ public class PrayerScheduler {
                 ctx,
                 1001,
                 pIntent,
-                PendingIntent.FLAG_NO_CREATE | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
         );
         if (pPi != null) {
             am.cancel(pPi);
@@ -100,7 +100,7 @@ public class PrayerScheduler {
                 ctx,
                 1002,
                 rIntent,
-                PendingIntent.FLAG_NO_CREATE | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
         );
         if (rPi != null) {
             am.cancel(rPi);
@@ -170,7 +170,7 @@ public class PrayerScheduler {
                     ctx,
                     1001,
                     intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
             setAlarm(am, triggerAtMillis, pi);
@@ -192,7 +192,7 @@ public class PrayerScheduler {
                     ctx,
                     1002,
                     intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
             setAlarm(am, target.getTimeInMillis(), pi);
@@ -210,10 +210,8 @@ public class PrayerScheduler {
                 }
             }
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
         } else {
-            am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
         }
     }
 
