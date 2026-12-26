@@ -22,6 +22,17 @@ jobs:
           python3 -m venv tools/venv
           tools/venv/bin/pip install -q -r tools/requirements.txt
       - name: Example lists, README tables, shell helpers
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 12
+        env:
+          CLEANYOURTV_STRICT: ""
+        shell: bash
+        run: |
+          # A process exiting early with status zero must still fail the check.
+          tools/venv/bin/python .github/run_pr_tests.py 2>&1 | tee "$RUNNER_TEMP/test-output"
+          [[ "$(tail -n 1 "$RUNNER_TEMP/test-output")" == "All test groups completed" ]]
+      - name: Strict lists, tools and docs
+        if: github.event_name == 'push'
         env:
           CLEANYOURTV_STRICT: ${{ github.event_name == 'push' && '1' || '' }}
         # The venv interpreter, not the runner's python3: the runner has no adb_shell, so
