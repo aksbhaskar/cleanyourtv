@@ -144,8 +144,8 @@ def _stock_flag(declared):
     return "their own flag"
 
 
-def problems(text):
-    return lines_problems(text, resolve_in_repo, param_block_of)
+def problems(text, bare_sources=None):
+    return lines_problems(text, lambda token: resolve_in_repo(token, bare_sources), param_block_of)
 
 
 def importable_files():
@@ -157,7 +157,7 @@ def importable_files():
         yield path
 
 
-def resolve_in_repo(token):
+def resolve_in_repo(token, bare_sources=None):
     """The script sources a documented path could name, from the repository root.
 
     A path with a directory in it is taken as written (backslashes are Windows). A bare file name is
@@ -168,20 +168,26 @@ def resolve_in_repo(token):
     if "/" in cleaned:
         path = ROOT / cleaned
         return [path.read_text(encoding="utf-8-sig", errors="replace")] if path.is_file() else []
-    found = [p for p in ROOT.rglob(cleaned) if p.is_file() and not SKIP_DIRS & set(p.parts)]
-    return [p.read_text(encoding="utf-8-sig", errors="replace") for p in found]
+    if bare_sources is None:
+        bare_sources = {}
+    if token not in bare_sources:
+        found = [p for p in ROOT.rglob(cleaned) if p.is_file() and not SKIP_DIRS & set(p.parts)]
+        bare_sources[token] = [p.read_text(encoding="utf-8-sig", errors="replace") for p in found]
+    return bare_sources[token]
 
 
 class WindowsCommandTest(unittest.TestCase):
     def test_every_documented_powershell_command_runs(self):
         findings, read, scripts = [], 0, set()
+        # Resolve each bare name once per checkout scan. A name can match several scripts.
+        bare_sources = {}
         for path in importable_files():
             text = path.read_text(encoding="utf-8-sig", errors="replace")
             for token, _ in invocations(text):
                 read += 1
-                if resolve_in_repo(token):
+                if resolve_in_repo(token, bare_sources):
                     scripts.add(token)
-            for problem in problems(text):
+            for problem in problems(text, bare_sources):
                 findings.append(f"{path.relative_to(ROOT)}: {problem}")
         self.assertEqual([], findings, "\n".join(findings))
         # Cannot pass by reading nothing: the repo documents plenty of these commands, against the
