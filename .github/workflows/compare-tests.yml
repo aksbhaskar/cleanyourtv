@@ -11,7 +11,11 @@ jobs:
   measure:
     if: github.repository == 'aksbhaskar/cleanyourtv' && github.actor == 'aksbhaskar'
     runs-on: ubuntu-latest
-    timeout-minutes: 38
+    timeout-minutes: 22
+    strategy:
+      max-parallel: 1
+      matrix:
+        plan: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -26,5 +30,4 @@ jobs:
       - name: Compare discovery, test results and timing
         env:
           CLEANYOURTV_STRICT: ""
-          PYTHONUNBUFFERED: "1"
-        run: tools/venv/bin/python .github/compare_tests.py
+        run: tools/venv/bin/python .github/compare_tests.py ${{ matrix.plan }}
