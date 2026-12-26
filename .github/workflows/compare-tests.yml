@@ -11,11 +11,7 @@ jobs:
   measure:
     if: github.repository == 'aksbhaskar/cleanyourtv' && github.actor == 'aksbhaskar'
     runs-on: ubuntu-latest
-    timeout-minutes: 22
-    strategy:
-      max-parallel: 1
-      matrix:
-        plan: [1, 2, 3]
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -27,7 +23,7 @@ jobs:
         run: |
           python3 -m venv tools/venv
           tools/venv/bin/pip install -q -r tools/requirements.txt
-      - name: Compare discovery, test results and timing
+      - name: Exercise the workflow command in throwaway repositories
         env:
           CLEANYOURTV_STRICT: ""
-        run: tools/venv/bin/python .github/compare_tests.py ${{ matrix.plan }}
+        run: tools/venv/bin/python .github/check_wiring.py
