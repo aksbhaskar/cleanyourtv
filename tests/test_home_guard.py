@@ -114,7 +114,7 @@ if __name__ == "__main__":
 '''
 
 
-class HomeGuardTest(unittest.TestCase):
+class HomeGuardFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -178,6 +178,8 @@ class HomeGuardTest(unittest.TestCase):
     def output(self, result):
         return result.stdout + result.stderr
 
+
+class HomeGuardTest(HomeGuardFixture):
     def test_the_owner_of_home_is_skipped_when_it_is_the_only_home(self):
         for entry in self.entries():
             with self.subTest(entry=entry):

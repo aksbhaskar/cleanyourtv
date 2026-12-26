@@ -22,7 +22,7 @@ import test_home_guard as home_guard  # noqa: E402
 OVERRIDES = ("FORCE_SETUPWRAITH", "FORCE_HOME", "TVINPUT_ALLOW", "HANDLERS_ALLOW")
 
 
-class OverrideNoticeTest(home_guard.HomeGuardTest):
+class OverrideNoticeTest(home_guard.HomeGuardFixture):
     def test_an_override_that_is_set_is_named_before_the_tv_is_touched(self):
         for entry in self.entries():
             for override in OVERRIDES:
